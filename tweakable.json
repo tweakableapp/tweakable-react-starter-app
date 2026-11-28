@@ -1,0 +1,20 @@
+{
+  "slug": "tweakable-react-starter-app",
+  "targetKit": {
+    "slug": "tweakable-desktop",
+    "majorVersion": "1"
+  },
+  "name": "Tweakable React starter app",
+  "description": "Tweakable starter app",
+  "version": "1.4.101",
+  "icon": "assets/taskbar-icon.png",
+  "build": {
+    "command": "npm run build"
+  },
+  "server": {
+    "entry": "server.js"
+  },
+  "dev": {
+    "command": "vite dev"
+  }
+}

@@ -1,0 +1,107 @@
+/* NotesList.css - the left panel (NotesList.tsx). Scoped under .notes-list. */
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.notes-list .nl-add {
+  display: flex;
+  gap: 6px;
+}
+.notes-list .nl-add .ui-input {
+  flex: 1 1 auto;
+}
+.notes-list .nl-empty {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.notes-list .nl-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.notes-list .nl-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 4px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+}
+.notes-list .nl-row:hover {
+  background: var(--hover);
+}
+.notes-list .nl-row.selected {
+  background: var(--bg);
+  border-color: var(--border-strong);
+}
+/* Drag and drop: the dragged note fades, a line shows where it will land. */
+.notes-list .nl-row.dragging {
+  opacity: 0.45;
+}
+.notes-list .nl-row.drop-before::before,
+.notes-list .nl-row.drop-after::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.notes-list .nl-row.drop-before::before {
+  top: -3px;
+}
+.notes-list .nl-row.drop-after::after {
+  bottom: -3px;
+}
+.notes-list .reordering .nl-pick {
+  cursor: grabbing;
+}
+.notes-list .nl-pick {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+.notes-list .nl-dot {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--note-bg);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+.notes-list .nl-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notes-list .nl-row.selected .nl-title {
+  font-weight: 600;
+}
+/*
+ * The dot keeps the light (pastel) color in dark mode too - it reads better on
+ * a dark row.
+ */
+@media (prefers-color-scheme: dark) {
+  .notes-list .nl-dot {
+    border-color: transparent;
+  }
+}

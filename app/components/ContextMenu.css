@@ -1,0 +1,45 @@
+/*
+ * ContextMenu.css - the right-click menu (ContextMenu.tsx). Scoped under
+ * .context-menu.
+ */
+.context-menu {
+  position: fixed;
+  z-index: 1100;
+  min-width: 170px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  font-size: 0.85rem;
+}
+.context-menu .cm-item {
+  padding: 6px 12px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.context-menu .cm-item:hover:not(:disabled),
+.context-menu .cm-item:focus-visible {
+  background: var(--hover);
+  outline: none;
+}
+.context-menu .cm-item:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.context-menu .cm-item.danger {
+  color: var(--danger);
+}
+.context-menu .cm-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}

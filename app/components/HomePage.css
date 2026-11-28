@@ -1,0 +1,320 @@
+.layout {
+  height: 100%;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  min-height: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.left {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+  padding-right: 8px;
+  /*
+   * border-box so getBoundingClientRect().width == the `width: Npx` we set (the
+   * drag anchors on the measured width - see makeResizer in HomePage.tsx).
+   */
+  box-sizing: border-box;
+}
+.right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pane-top {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg);
+  padding-bottom: 8px;
+  box-sizing: border-box;
+}
+.pane-bottom {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.section-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 30px;
+  padding: 0 8px 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.section-title {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.section-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 16px;
+}
+/*
+ * The bottom pane scales its own content via the CSS zoom property (--z, set
+ * inline in HomePage.tsx).
+ */
+.zoom-layer {
+  zoom: var(--z, 1);
+  /*
+   * Fill the pane at any zoom (100% would be scaled by the zoom too), so the
+   * board's empty area - which deselects the note on click - covers the whole
+   * pane.
+   */
+  min-height: calc(100% / var(--z, 1));
+  display: flex;
+  flex-direction: column;
+}
+
+.zoom-cluster {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.zoom-cluster .zoom-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 6px;
+  font-size: 0.8rem;
+  line-height: 1;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.zoom-cluster .zoom-btn.pct {
+  min-width: 44px;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+.zoom-cluster .zoom-btn:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.zoom-cluster .zoom-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.zoom-cluster .zoom-btn:disabled:hover {
+  background: transparent;
+  color: var(--muted);
+}
+
+/*
+ * Splitters: an 8px hit strip with a 2px center line that thickens on
+ * hover/drag.
+ */
+.resize-x {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 100%;
+  cursor: ew-resize;
+  z-index: 5;
+  touch-action: none;
+}
+.resize-x::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  background: var(--border-strong);
+  transition: background 0.12s ease;
+}
+.resize-x:hover::before,
+.resize-x:active::before {
+  width: 3px;
+  background: var(--accent);
+}
+.resize-y {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 8px;
+  cursor: ns-resize;
+  z-index: 5;
+  touch-action: none;
+  background: var(--bg);
+}
+.resize-y::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 2px;
+  background: var(--border-strong);
+  transition: background 0.12s ease;
+}
+.resize-y:hover::before,
+.resize-y:active::before {
+  height: 3px;
+  background: var(--accent);
+}
+
+/*
+ * The top pane's tabs: folder tabs standing on the header bar's bottom line.
+ * The inactive ones are a shade darker than the bar; the active one takes the
+ * pane's own background, opens its bottom edge onto the content below it and
+ * has an accent line on top. The tab strip reaches 1px down over the bar's
+ * border, so each tab draws that line itself (the active one in the pane's
+ * color, which "opens" it).
+ */
+.tabs-head {
+  align-items: stretch;
+  padding-left: 6px;
+}
+.tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+  margin-bottom: -1px;
+  padding-top: 5px;
+  overflow: hidden;
+}
+.tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--surface) 94%, var(--heading));
+  border: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tab:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 97%, var(--heading));
+}
+.tab[aria-selected='true'],
+.tab.active {
+  color: var(--heading);
+  font-weight: 600;
+  background: var(--bg);
+  border-color: var(--border-strong);
+  border-bottom-color: var(--bg);
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.note-tab {
+  flex: 0 1 auto;
+  min-width: 60px;
+  max-width: 260px;
+  padding: 0 3px 0 0;
+  cursor: default;
+}
+/*
+ * The note tab's own button: the tab's look comes from its .note-tab shell.
+ */
+.note-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 6px 0 12px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  cursor: default;
+}
+.tab-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tab-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--note-bg);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+.tab-close {
+  flex: 0 0 auto;
+  align-self: center;
+  width: 20px;
+  height: 20px;
+  font-weight: 400;
+}
+
+/*
+ * A failed backend call, shown until dismissed (or replaced by the next one).
+ */
+.error-pill {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  /*
+   * Above the welcome dialog (900) and the settings window (1000), below a
+   * right-click menu (1100).
+   */
+  z-index: 1050;
+  max-width: min(720px, calc(100% - 32px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 22px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #fff;
+  background: var(--danger);
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+  /* Slides up into view, so a new message catches the eye. */
+  animation: error-pill-in 0.25s ease-out;
+}
+@keyframes error-pill-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+.error-pill .ui-icon-btn {
+  color: #fff;
+  font-size: 1.25rem;
+}

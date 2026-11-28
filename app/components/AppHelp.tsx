@@ -1,0 +1,78 @@
+//==============================================================================
+// AppHelp.tsx - the "App help" tab of the top pane: a short how-to for THIS
+// app's own features (notes, the board, zoom, its settings). Keep it in step
+// with the app: when a feature changes, change its line here too. (Reshaping
+// the app with the Assistant is TweakableHelp.tsx.)
+//==============================================================================
+
+import { useLang } from '../lang';
+
+export default function AppHelp() {
+  const { t } = useLang();
+  return (
+    <div className="ui-help">
+      <section>
+        <h3>{t('Notes', 'Notes')}</h3>
+        <ul>
+          <li>
+            {t(
+              'Add a note from the left panel; click it to edit its title, text and color.',
+              'Ajoutez une note depuis le panneau de gauche ; cliquez dessus pour modifier son titre, son texte et sa couleur.',
+            )}
+          </li>
+          <li>
+            {t(
+              'Drag a note in the list to move it up or down (with the search box empty).',
+              'Faites glisser une note dans la liste pour la monter ou la descendre (avec la recherche vide).',
+            )}
+          </li>
+          <li>
+            {t(
+              'Right-click a note (in the list or on the board) to open, duplicate or delete it.',
+              'Faites un clic droit sur une note (dans la liste ou sur le tableau) pour l’ouvrir, la dupliquer ou la supprimer.',
+            )}
+          </li>
+          <li>
+            {t(
+              'Open a .txt or .md file with this app (your file manager’s “Open with”) to make it a note.',
+              'Ouvrez un fichier .txt ou .md avec cette application (« Ouvrir avec » de votre gestionnaire de fichiers) pour en faire une note.',
+            )}
+          </li>
+          <li>
+            {t('Changes save on their own.', 'Les modifications s’enregistrent toutes seules.')}
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h3>{t('Board and zoom', 'Tableau et zoom')}</h3>
+        <ul>
+          <li>
+            {t(
+              'Drag a card to move it; drag its bottom-right corner to resize it (double-click the corner to fit the text).',
+              'Faites glisser une carte pour la déplacer ; faites glisser son coin inférieur droit pour la redimensionner (double-cliquez sur le coin pour l’ajuster au texte).',
+            )}
+          </li>
+          <li>
+            {t(
+              'Ctrl/Cmd + mouse wheel over the board zooms the board only.',
+              'Ctrl/Cmd + molette sur le tableau zoome le tableau seulement.',
+            )}
+          </li>
+          <li>
+            {t(
+              'Anywhere else, it zooms the whole app (also: the zoom buttons at the top).',
+              'Ailleurs, il zoome toute l’application (aussi : les boutons de zoom en haut).',
+            )}
+          </li>
+          <li>
+            {t(
+              "The gear at the top opens this app's settings: theme, language.",
+              'L’engrenage en haut ouvre les paramètres de cette application : thème, langue.',
+            )}
+          </li>
+        </ul>
+      </section>
+    </div>
+  );
+}

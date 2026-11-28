@@ -1,0 +1,99 @@
+/*
+ * WelcomeModal.css - the first-launch welcome dialog (WelcomeModal.tsx). Scoped
+ * under .welcome-scrim.
+ */
+.welcome-scrim {
+  position: fixed;
+  /*
+   * Start below the app's 32px titlebar, so the Assistant button there stays
+   * visible + clickable (same as the Settings modal).
+   */
+  inset: 32px 0 0 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+}
+.welcome-scrim .wm-dialog {
+  width: min(500px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 22px 24px 18px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.45);
+}
+.welcome-scrim h2 {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+  color: var(--heading);
+}
+.welcome-scrim .wm-lead {
+  margin: 0 0 16px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.welcome-scrim .wm-steps {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.welcome-scrim .wm-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.welcome-scrim .wm-num,
+.welcome-scrim .wm-mark {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.welcome-scrim .wm-mark {
+  background: var(--assistant);
+  border-color: var(--assistant);
+  color: #fff;
+}
+.welcome-scrim .wm-mark svg {
+  width: 15px;
+  height: 15px;
+}
+/*
+ * The line linking to the Quick Start + documentation on tweakable.app.
+ */
+.welcome-scrim .wm-more {
+  margin: 0 0 18px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.welcome-scrim .wm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.welcome-scrim .wm-btn-mark {
+  display: inline-flex;
+}
+.welcome-scrim .wm-btn-mark svg {
+  width: 15px;
+  height: 15px;
+}

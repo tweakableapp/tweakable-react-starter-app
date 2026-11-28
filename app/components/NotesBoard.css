@@ -1,0 +1,105 @@
+/*
+ * NotesBoard.css - the board in the bottom pane (NotesBoard.tsx). Scoped under
+ * .notes-board.
+ */
+.nb-empty {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.notes-board {
+  position: relative;
+  /*
+   * Fill the pane (the parent zoom layer is a flex column) and grow past it as
+   * cards move.
+   */
+  flex: 1 0 auto;
+  min-width: 100%;
+  /*
+   * A faint dot grid, so the board reads as a surface you can place things on.
+   */
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.notes-board .nb-card {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  background: var(--note-bg);
+  color: #1a1a1a;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.notes-board .nb-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.notes-board .nb-card.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.notes-board .nb-card.dragging {
+  cursor: grabbing;
+  z-index: 10;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.notes-board .nb-card-title {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.notes-board .nb-card-body {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  opacity: 0.85;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+/*
+ * A resized card keeps its size: text that does not fit is cut (enlarge the
+ * card to see it).
+ */
+.notes-board .nb-card.fixed {
+  overflow: hidden;
+}
+.notes-board .nb-card.fixed .nb-card-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+/* The resize grip: two short diagonal strokes in the bottom-right corner. */
+.notes-board .nb-grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  opacity: 0.35;
+  background: linear-gradient(
+    135deg,
+    transparent 55%,
+    currentColor 55% 62%,
+    transparent 62% 72%,
+    currentColor 72% 79%,
+    transparent 79%
+  );
+}
+.notes-board .nb-card:hover .nb-grip,
+.notes-board .nb-grip:active {
+  opacity: 0.7;
+}
+@media (prefers-color-scheme: dark) {
+  .notes-board .nb-card {
+    background: var(--note-bg-dark);
+    color: #f0f0f2;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+}

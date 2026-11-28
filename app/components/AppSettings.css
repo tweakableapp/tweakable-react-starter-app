@@ -1,0 +1,509 @@
+/*
+ * Shared dialog chrome, matching the assistant's Settings modal. The app is
+ * themed by the OS (nativeTheme / prefers-color-scheme), so the dark variants
+ * use @media.
+ */
+.a-set-scrim {
+  position: fixed;
+  /*
+   * Start BELOW the app's 32px titlebar (like the assistant's modal) so the
+   * modal never covers it: otherwise, at high zoom the growing card overlaps
+   * the titlebar, and the OS drag region + native traffic lights on top of that
+   * area swallow clicks on the modal's own close dot. 32px scales with the
+   * webFrame zoom exactly as the titlebar does, so they stay aligned at every
+   * zoom.
+   */
+  inset: 32px 0 0 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.45);
+}
+.a-settings {
+  /*
+   * Fill the whole area below the titlebar, with a ~32px margin all around
+   * (the scrim's 12px padding + 20px of its own).
+   */
+  width: calc(100% - 40px);
+  height: calc(100% - 40px);
+  display: flex;
+  flex-direction: column;
+  background: #f4f4f5;
+  color: #1a1a1a;
+  border: 1px solid #c4c4cc;
+  border-radius: 10px;
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  font-family: system-ui, sans-serif;
+}
+.a-set-top {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-bottom: 1px solid #d4d4d8;
+}
+.a-set-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #000;
+}
+.a-set-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #6b6b73;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.a-set-x svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.a-set-x:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #1a1a1a;
+}
+/*
+ * macOS: the close control moves top-left and becomes a red traffic-light dot
+ * (mirroring the native window buttons); the darker × appears only on hover,
+ * like the real macOS close button.
+ */
+.a-set-top.is-mac {
+  justify-content: flex-start;
+  /*
+   * Fixed real gap + left inset from the dot, counter-scaled so the title keeps
+   * constant clearance at every zoom (the dot itself is a fixed real size - see
+   * below).
+   */
+  gap: calc(9px / var(--set-zoom, 1));
+  padding-left: calc(14px / var(--set-zoom, 1));
+}
+.a-set-top.is-mac .a-set-x {
+  order: -1;
+  /*
+   * Like the native traffic lights, the dot must NOT scale with the window
+   * zoom: dividing every dimension by --set-zoom (the webFrame zoom factor)
+   * holds a CONSTANT ~13 REAL-px dot at any zoom. Vertical centering is
+   * automatic - the flex header is align-items: center.
+   */
+  flex: 0 0 auto;
+  width: calc(13px / var(--set-zoom, 1));
+  height: calc(13px / var(--set-zoom, 1));
+  border-radius: 50%;
+  background: #ff5f57;
+  border: calc(0.5px / var(--set-zoom, 1)) solid rgba(0, 0, 0, 0.15);
+  color: rgba(60, 0, 0, 0.6);
+}
+.a-set-top.is-mac .a-set-x svg {
+  width: calc(9px / var(--set-zoom, 1));
+  height: calc(9px / var(--set-zoom, 1));
+  stroke-width: 2.6;
+  opacity: 0;
+}
+.a-set-top.is-mac .a-set-x:hover {
+  background: #ff5f57;
+  color: rgba(60, 0, 0, 0.65);
+}
+.a-set-top.is-mac .a-set-x:hover svg {
+  opacity: 1;
+}
+.a-set-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+.a-set-nav {
+  flex: 0 0 180px;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  gap: 2px;
+  overflow: auto;
+}
+/*
+ * Drag handle between the section list and the content (onResizeNav): a 1px
+ * divider with a wider invisible hit strip, accented on hover / drag / keyboard
+ * focus.
+ */
+.a-set-nav-resize {
+  position: relative;
+  flex: 0 0 1px;
+  z-index: 1;
+  background: #d4d4d8;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+  transition: box-shadow 0.12s ease;
+}
+.a-set-nav-resize::before {
+  content: '';
+  position: absolute;
+  inset: 0 -4px;
+}
+.a-set-nav-resize:hover,
+.a-set-nav-resize:active,
+.a-set-nav-resize:focus-visible {
+  background: #565663;
+  box-shadow: 0 0 0 1px #565663;
+}
+.a-set-nav-item {
+  overflow-wrap: anywhere;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  background: transparent;
+  color: #6b6b73;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.a-set-nav-item:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #1a1a1a;
+}
+.a-set-nav-item.active {
+  background: #e8e8ea;
+  color: #1a1a1a;
+  font-weight: 600;
+}
+/*
+ * The sections' layout (mirrors the assistant's Settings): each section is a
+ * page - a title (the sidebar label), then groups: an h2 heading, an optional
+ * description (.a-help) and the group's settings in ONE card, its fields
+ * separated by hairlines. React fragments add no DOM wrappers, so a run of
+ * ADJACENT .a-field siblings in the column forms one card; anything between two
+ * fields starts a new one. The column is capped and centered so lines stay
+ * readable in the full-size modal.
+ */
+.a-set-pane {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 22px 28px 36px;
+  overflow: auto;
+  background: #f4f4f5;
+}
+.a-set-col {
+  --set-gap: 10px;
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--set-gap);
+}
+.a-set-col p {
+  margin: 0;
+}
+.a-set-page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: #111114;
+}
+.a-set-note {
+  margin: -4px 0 0;
+  font-size: 12px;
+  color: #6b6b73;
+}
+.a-set-col > h2 {
+  margin: 20px 0 0;
+}
+.a-set-col h2 {
+  font-size: 14px;
+  font-weight: 650;
+  color: #18181b;
+}
+.a-set-note + h2 {
+  margin-top: 10px;
+}
+.a-set-col > .a-help {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.a-set-col > h2 + .a-help {
+  margin-top: -4px;
+}
+.a-set-col > .a-field {
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid #e0e0e5;
+  border-radius: 10px;
+}
+.a-set-col > .a-field:has(+ .a-field) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.a-set-col > .a-field + .a-field {
+  margin-top: calc(-1 * var(--set-gap) - 1px);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* Info list (About). */
+.a-info {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+.a-info > div {
+  display: flex;
+  gap: 10px;
+}
+.a-info dt {
+  flex: 0 0 118px;
+  color: #6b6b73;
+}
+.a-info dd {
+  margin: 0;
+  word-break: break-word;
+}
+/* The About page's link to tweakable.app (opened in the user's browser). */
+.a-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.a-link:hover {
+  opacity: 0.75;
+}
+.a-mono {
+  font-family: ui-monospace, 'DejaVu Sans Mono', monospace;
+  font-size: 12px;
+}
+
+/* Fields, radios, help. */
+.a-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+.a-radio {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.a-help {
+  font-size: 11px;
+  color: #6b6b73;
+}
+
+.a-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 0;
+  list-style: none;
+}
+.a-chip {
+  padding: 2px 9px;
+  font-size: 12px;
+  font-family: ui-monospace, monospace;
+  background: var(--hover);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.a-steps {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.a-btn-mark {
+  display: inline-flex;
+}
+.a-btn-mark svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Toggle row + switch. */
+.a-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+/*
+ * Two toggles under one heading: a little more air between them than between a
+ * label and its help.
+ */
+.a-toggle-row + .a-toggle-row {
+  margin-top: 8px;
+}
+.a-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.a-toggle-label {
+  font-size: 13px;
+}
+.switch {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 22px;
+  cursor: pointer;
+}
+.switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.switch-track {
+  flex: 1;
+  border-radius: 999px;
+  background: #c4c4cc;
+  transition: background 0.15s;
+}
+.switch-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s;
+}
+.switch input:checked + .switch-track {
+  /*
+   * Green when on, like every Tweakable settings screen (the Assistant's too).
+   */
+  background: #4f9d69;
+}
+.switch input:checked + .switch-track::after {
+  transform: translateX(18px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .switch-track,
+  .switch-track::after {
+    transition: none;
+  }
+}
+
+/* Buttons. */
+.a-btn {
+  font: inherit;
+  font-size: 13px;
+  padding: 7px 12px;
+  border: 1px solid #565663;
+  border-radius: 6px;
+  background: #565663;
+  color: #fff;
+  cursor: pointer;
+  align-self: flex-start;
+}
+.a-btn:hover:not(:disabled) {
+  background: #43434e;
+  border-color: #43434e;
+}
+.a-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.a-empty {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed #d4d4d8;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6b6b73;
+  text-align: center;
+}
+
+@media (prefers-color-scheme: dark) {
+  .a-settings {
+    background: #232327;
+    color: #f0f0f2;
+    border-color: #3a3a40;
+  }
+  .a-set-top {
+    border-bottom-color: #3a3a40;
+  }
+  .a-set-title,
+  .a-set-page-title,
+  .a-set-col h2 {
+    color: #f0f0f2;
+  }
+  .a-set-x {
+    color: #a0a0a8;
+  }
+  .a-set-x:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #f0f0f2;
+  }
+  .a-set-nav-resize {
+    background: #3a3a40;
+  }
+  .a-set-nav-resize:hover,
+  .a-set-nav-resize:active,
+  .a-set-nav-resize:focus-visible {
+    background: #a0a0a8;
+    box-shadow: 0 0 0 1px #a0a0a8;
+  }
+  .a-set-col > .a-field {
+    background: #2b2b30;
+    border-color: #3a3a41;
+  }
+  .a-set-nav-item {
+    color: #a0a0a8;
+  }
+  .a-set-nav-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #f0f0f2;
+  }
+  .a-set-nav-item.active {
+    background: #33333a;
+    color: #f0f0f2;
+  }
+  .a-set-pane {
+    background: #232327;
+  }
+  .a-set-note,
+  .a-help,
+  .a-info dt {
+    color: #a0a0a8;
+  }
+  .switch-track {
+    background: #45454d;
+  }
+  .switch input:checked + .switch-track {
+    background: #5aa878;
+  }
+  .a-empty {
+    border-color: #3a3a40;
+    color: #a0a0a8;
+  }
+}

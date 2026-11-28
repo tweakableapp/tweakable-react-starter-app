@@ -1,0 +1,137 @@
+/*
+ * NoteEditor.css - the note editor in the top pane (NoteEditor.tsx). Scoped
+ * under .note-editor.
+ */
+.note-editor {
+  height: 100%;
+  min-height: 160px;
+  max-width: 860px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* The note itself: a sheet in its color, like its card on the board. */
+.note-editor .ne-paper {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px 8px;
+  background: var(--note-bg);
+  color: #1a1a1a;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+/* Borderless fields on the paper; a soft ring shows the one being edited. */
+.note-editor .ne-title,
+.note-editor .ne-body {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 4px 6px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+}
+.note-editor .ne-title:focus,
+.note-editor .ne-body:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.35);
+  border-color: rgba(0, 0, 0, 0.12);
+}
+.note-editor .ne-title::placeholder,
+.note-editor .ne-body::placeholder {
+  color: inherit;
+  opacity: 0.45;
+}
+.note-editor .ne-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.note-editor .ne-title.invalid {
+  border-color: var(--danger);
+}
+.note-editor .ne-body {
+  flex: 1 1 auto;
+  min-height: 40px;
+  resize: none;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+/*
+ * Below the paper: the colors, when it was created + the save state, then the
+ * actions.
+ */
+.note-editor .ne-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.note-editor .ne-colors {
+  display: flex;
+  gap: 6px;
+}
+.note-editor .ne-swatch {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  background: var(--note-bg);
+  cursor: pointer;
+}
+.note-editor .ne-swatch[aria-checked='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.note-editor .ne-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+/*
+ * A dot between the date and the save state (drawn here, so it is not part of
+ * the status text).
+ */
+.note-editor .ne-status.shown::before {
+  content: '·';
+  margin: 0 6px;
+  color: var(--muted);
+}
+.note-editor .ne-status.err {
+  color: var(--danger);
+}
+.note-editor .ne-actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 6px;
+}
+.note-editor .ne-actions svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-color-scheme: dark) {
+  .note-editor .ne-paper {
+    background: var(--note-bg-dark);
+    color: #f0f0f2;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+  .note-editor .ne-title:focus,
+  .note-editor .ne-body:focus {
+    background: rgba(0, 0, 0, 0.18);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+}

@@ -1,0 +1,115 @@
+/*
+ * app.css - the app's global styles (imported once from root.tsx): the reset +
+ * the frame.
+ * Individual components import their own CSS (Titlebar.css, AppSettings.css,
+ * HomePage.css, ...).
+ */
+
+/*
+ * --- global reset ------------------------------------------------------------
+ * The frame (root.tsx) owns the viewport; everything below fills it. The app is
+ * themed by the OS (nativeTheme / prefers-color-scheme), so component styles
+ * carry their own light/dark variants.
+ */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  width: 100%;
+}
+#root {
+  height: 100%;
+}
+body {
+  font-family: system-ui, sans-serif;
+  /*
+   * Match the app window background in both themes so there is no white flash
+   * before styles apply.
+   */
+  background: #ffffff;
+  color: #1a1a1a;
+}
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #1e1e20;
+    color: #f0f0f2;
+  }
+}
+
+/*
+ * --- the app frame -----------------------------------------------------------
+ * Titlebar on top, the page filling the rest.
+ */
+.app-frame {
+  height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.app-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /*
+   * Anchor the loading line to the content area (over the page top, not the
+   * titlebar).
+   */
+  position: relative;
+}
+
+/*
+ * Apply/restart loading indicator: a slim full-width indeterminate bar pinned
+ * to the top edge of the content area. The page stays fully visible under it
+ * (no dimming overlay).
+ */
+.app-loading-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  overflow: hidden;
+  background: rgba(194, 84, 44, 0.16);
+  z-index: 2001;
+}
+.app-loading-bar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  background: #c2542c;
+  animation: app-loading-slide 1.15s ease-in-out infinite;
+}
+@keyframes app-loading-slide {
+  from {
+    left: -40%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+/*
+ * The window edge. These windows are frameless (the app draws its own
+ * titlebar), so on Linux and Windows nothing marks where the window ends when
+ * it is not maximized. The Titlebar sets `window-edge` on <html> then (never on
+ * macOS, whose own frame draws one): a crisp 1px line in the border grey, drawn
+ * as an inset ring over everything. The main process keeps the window size on
+ * the physical-pixel grid (snapOnResizeSettled, electron/main.cjs) so a
+ * fractional display scale does not round a side away.
+ */
+html.window-edge::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px #b4b4bc;
+}
+@media (prefers-color-scheme: dark) {
+  html.window-edge::after {
+    box-shadow: inset 0 0 0 1px #4a4a53;
+  }
+}

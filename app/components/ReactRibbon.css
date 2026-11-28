@@ -1,0 +1,51 @@
+/*
+ * The "React version" corner ribbon (ReactRibbon.tsx): a band across the
+ * bottom-right corner of the content area (.app-content, which is position:
+ * relative). The corner box clips the band; neither takes clicks
+ * (pointer-events: none), so the board under it stays fully usable. It sits
+ * above the page (the board's cards) and under the dialogs + menus
+ * (WelcomeModal 900, Settings 1000, the right-click menu 1100).
+ */
+.react-ribbon-corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 150px;
+  height: 150px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.react-ribbon {
+  position: absolute;
+  right: -44px;
+  bottom: 40px;
+  width: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 0;
+  transform: rotate(-45deg);
+  background: #087ea4;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  user-select: none;
+}
+
+.react-ribbon svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .react-ribbon {
+    background: #0a6c8c;
+  }
+}

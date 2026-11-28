@@ -1,0 +1,247 @@
+.tb {
+  --tb-bg: #e8e8ea;
+  --tb-text: #1a1a1a;
+  --tb-muted: #6b6b70;
+  --tb-border: #d4d4d8;
+  --tb-border-strong: #c4c4cc;
+  --tb-hover: rgba(0, 0, 0, 0.06);
+  --tb-accent: #c2542c;
+
+  height: 32px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px 0 12px;
+  background: var(--tb-bg);
+  color: var(--tb-text);
+  border-bottom: 1px solid var(--tb-border);
+  font-family: system-ui, sans-serif;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+/*
+ * macOS: leave room on the left for the native traffic-light buttons (overlaid
+ * by the OS at trafficLightPosition), so the app name never sits under them;
+ * and add right padding, since the app's own window controls (at the right edge
+ * elsewhere) are hidden there. The buttons are a FIXED OS size (they don't
+ * scale with the app zoom), so dividing 88px by --tb-zoom holds a CONSTANT ~88
+ * REAL-pixel clearance at every zoom: it clears the buttons below 100% and
+ * keeps the title close to them above 100% (a plain 88px would render at
+ * 88*zoom px and drift far away).
+ */
+.tb.is-mac {
+  padding-left: calc(88px / var(--tb-zoom, 1));
+  padding-right: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  .tb {
+    --tb-bg: #232327;
+    --tb-text: #f0f0f2;
+    --tb-muted: #a0a0a8;
+    --tb-border: #3a3a40;
+    --tb-border-strong: #45454d;
+    --tb-hover: rgba(255, 255, 255, 0.08);
+  }
+}
+.tb button {
+  -webkit-app-region: no-drag;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 6px;
+}
+.tb button:hover:not(:disabled) {
+  background: var(--tb-hover);
+}
+.tb button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.tb-left {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  overflow: hidden;
+}
+/*
+ * The app icon before the name (the manifest icon, via the preload). Centered
+ * on the bar, not on the text baseline the rest of the row follows.
+ */
+.tb-app-icon {
+  align-self: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-right: 7px;
+}
+/*
+ * The icon's inner shape alone, in the titlebar's text color (currentColor
+ * through the glyph as a mask), so it matches the name in both themes. The
+ * glyph is drawn for an 18 px box: its transparent padding sets how big the
+ * shape looks (the assistant's titlebar draws it the same way).
+ */
+.tb-app-glyph {
+  align-self: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  background-color: currentColor;
+  -webkit-mask: var(--tb-glyph) center / contain no-repeat;
+  mask: var(--tb-glyph) center / contain no-repeat;
+}
+.tb-name {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tb-ver {
+  font-size: 12px;
+  color: var(--tb-muted);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.tb-ver::before {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 12px;
+  margin: 0 8px;
+  background: var(--tb-border);
+  vertical-align: -1px;
+}
+/*
+ * Trial badge: a small amber pill next to the version. Clickable (no-drag) - it
+ * summons the assistant, whose License settings is where a serial is entered.
+ * Amber tint + adaptive text so it reads on both the light and dark titlebar.
+ * `button` scope beats the `.tb button` catch-all.
+ */
+.tb button.tb-trial {
+  -webkit-app-region: no-drag;
+  height: 20px;
+  margin-left: 8px;
+  padding: 0 9px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--tb-text);
+  background: rgba(217, 119, 6, 0.16);
+  border: 1px solid rgba(217, 119, 6, 0.6);
+  border-radius: 999px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.tb button.tb-trial:hover {
+  background: rgba(217, 119, 6, 0.28);
+}
+.tb-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+}
+/*
+ * Changes-to-review pill: a filled brand-orange pill, white-on-orange. Scoped
+ * with `button` so it beats the `.tb button` catch-all above.
+ */
+.tb button.tb-pending {
+  height: 24px;
+  margin-right: 4px;
+  padding: 0 11px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff;
+  background: #c2542c;
+  border-radius: 999px;
+}
+.tb button.tb-pending:hover {
+  background: #a8461f;
+}
+.tb button.tb-pending.is-busy,
+.tb button.tb-pending.is-busy:hover {
+  opacity: 0.5;
+  background: #c2542c;
+  cursor: default;
+}
+.tb button.tb-pending svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+.tb-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 4px;
+}
+.tb-zoom .tb-zoom-btn,
+.tb-zoom .tb-zoom-pct {
+  box-sizing: border-box;
+  height: 24px;
+  background: transparent;
+  color: var(--tb-muted);
+  border: 1px solid var(--tb-border-strong);
+  border-radius: 4px;
+  line-height: 1;
+}
+.tb-zoom .tb-zoom-btn {
+  width: 24px;
+  font-size: 16px;
+}
+.tb-zoom .tb-zoom-pct {
+  min-width: 44px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.tb-zoom .tb-zoom-btn:hover:not(:disabled),
+.tb-zoom .tb-zoom-pct:hover:not(:disabled) {
+  background: var(--tb-hover);
+  color: var(--tb-text);
+}
+.tb-zoom .tb-zoom-btn:disabled,
+.tb-zoom .tb-zoom-pct:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.tb-icon {
+  width: 32px;
+  height: 26px;
+}
+.tb-icon svg {
+  width: 17px;
+  height: 17px;
+}
+/*
+ * The assistant mark turns brand orange on hover (its filled parts follow
+ * currentColor).
+ */
+.tb button.tb-assistant:hover {
+  color: var(--tb-accent);
+}
+.tb-winctrls {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin-left: 6px;
+}
+.tb-win {
+  width: 40px;
+  height: 100%;
+  border-radius: 0;
+}
+.tb-win svg {
+  width: 15px;
+  height: 15px;
+}
+.tb-win-close:hover {
+  background: #d3352b;
+}
