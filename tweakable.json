@@ -6,7 +6,7 @@
   },
   "name": "Tweakable React starter app",
   "description": "Tweakable starter app",
-  "version": "1.4.102",
+  "version": "1.4.104",
   "icon": "assets/taskbar-icon.png",
   "build": {
     "command": "npm run build"
