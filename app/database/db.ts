@@ -5,10 +5,11 @@
 // distinct from the core's own core.db. node:sqlite is built into the bundled
 // node, so there is no native module to rebuild.
 //
-// data.db lives in the app folder, so the whole app - code + data - stays one
-// movable folder. The app's main process (electron/main.cjs) starts this server
-// with TWEAKABLE_APP_DIR set to that folder; without it (a standalone run), the
-// working directory is used, so a run started in the app folder finds it too.
+// data.db lives in the app's data folder: the app's main process
+// (electron/main.cjs) starts this server with TWEAKABLE_APP_DIR, which the core
+// sets to a folder it keeps for this copy of the app - outside the app folder
+// since Tweakable 1.7, so the assistant that reshapes the code never reaches
+// the data. Without it (a standalone run), the working directory is used.
 //
 // getDbClient(context) is the single choke point every query goes through: the
 // transaction's connection inside runInTransaction, the shared one otherwise
@@ -34,8 +35,8 @@ const MIGRATIONS = migrationsFromFiles(
 );
 
 /**
- * The app folder that holds data.db: TWEAKABLE_APP_DIR (set by
- * electron/main.cjs), else process.cwd() for a standalone run.
+ * The folder that holds data.db: TWEAKABLE_APP_DIR (set by electron/main.cjs),
+ * else process.cwd() for a standalone run.
  */
 function appDataDir(): string {
   return process.env.TWEAKABLE_APP_DIR || process.cwd();

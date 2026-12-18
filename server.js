@@ -13,8 +13,8 @@
 // The contract it satisfies (the same for any server electron/main.cjs spawns):
 //   - listen on process.env.PORT at HOST 127.0.0.1 (electron/main.cjs picks the
 //     free port), never its own;
-//   - read its data dir from TWEAKABLE_APP_DIR (data.db lives in the movable
-//     app folder - app/database/db.ts);
+//   - read its data dir from TWEAKABLE_APP_DIR (where data.db lives, a folder
+//     the core keeps apart from the app folder - app/database/db.ts);
 //   - speak the same localhost protocol the renderer expects: serve the SSR
 //     page + the /api/* resource routes (loaders/actions);
 //   - answer GET / (electron/main.cjs's health check probes it before loading

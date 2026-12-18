@@ -1,6 +1,6 @@
 {
   "name": "tweakable-desktop-starter-app-react-router",
-  "version": "1.5.3",
+  "version": "1.6.1",
   "private": true,
   "type": "module",
   "description": "Tweakable starter app (React Router): a small notes app with its own Node backend and SQLite database, and its own Electron main process. Reshaped from the inside by the Tweakable assistant.",

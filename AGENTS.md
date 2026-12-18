@@ -115,9 +115,9 @@ This app is bilingual (English + French). A shared language context exposes a t(
 
 DATABASE + THE TRANSACTIONAL CONTEXT PATTERN
 
-The app has a real SQLite database at data.db (so the whole app - code + data - is one movable folder), reached through the app's own backend on node:sqlite (no native module, nothing to rebuild). The sample notes entity shows the shape end to end:
+The app has a real SQLite database, data.db, reached through the app's own backend on node:sqlite (no native module, nothing to rebuild). data.db is NOT in this folder: Tweakable keeps the app's data in a folder of its own (given to the app as TWEAKABLE_APP_DIR), out of your reach - do not look for it. Learn its shape from the migrations below and from Tweakable's schema request; a change to this user's rows is a data request the user decides on (your instructions say how). The sample notes entity shows the shape end to end:
 
-- app/database/db.ts - opens data.db + runs migrations; getDbClient(context) is the single choke point every query goes through.
+- app/database/db.ts - opens data.db in TWEAKABLE_APP_DIR + runs migrations; getDbClient(context) is the single choke point every query goes through.
 
 - app/database/migrations/ - the database's shape: one .sql file per migration (see CHANGING THE DATABASE'S SHAPE below); app/database/db.ts reads them and app/database/migrate.ts runs them.
 

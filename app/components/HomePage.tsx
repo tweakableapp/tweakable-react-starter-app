@@ -63,7 +63,7 @@ export default function HomePage() {
   const data = useLoaderData() as LoaderData;
 
   // --- The notes, in the app's OWN full-stack backend + SQLite database
-  //     (data.db)
+  //     (data.db, in the folder Tweakable keeps for the data)
   // Seeded from the loader, then kept in sync with each change the backend
   // confirms.
   const [notes, setNotes] = useState<Note[]>(() => data.notes);

@@ -365,6 +365,12 @@ export default function AppSettings() {
                         <dt>{t('App folder', "Dossier de l'application")}</dt>
                         <dd className="a-mono">{dash(info?.appDir)}</dd>
                       </div>
+                      {info?.dataDir && info.dataDir !== info.appDir && (
+                        <div>
+                          <dt>{t('Data folder', 'Dossier des données')}</dt>
+                          <dd className="a-mono">{info.dataDir}</dd>
+                        </div>
+                      )}
                     </dl>
                   </div>
                 </>
