@@ -24,6 +24,7 @@ import {
 import { useLang } from '../lang';
 import { tw } from '../tweakable';
 import AssistantMark from './AssistantMark';
+import ShortcutsSettings from './ShortcutsSettings';
 import { ASK_FOR_FILE_TYPE, openWithSteps } from './openWith';
 import { TWEAKABLE_URL, openInBrowser } from './tweakableSite';
 import './AppSettings.css';
@@ -49,6 +50,9 @@ export default function AppSettings() {
   const [appVersionShown, setAppVersionShown] = useState(true);
   const [tweakableVersionsShown, setTweakableVersionsShown] = useState(false);
   const [trayIcon, setTrayIcon] = useState(true);
+  // Whether the app has global shortcuts (defined in electron/main.cjs): the
+  // Shortcuts section only shows then.
+  const [hasShortcuts, setHasShortcuts] = useState(false);
   // Live window zoom (webFrame). Fed to the modal as --set-zoom so the Mac
   // close dot holds a constant real size at any zoom, like the native window
   // buttons (see AppSettings.css).
@@ -63,9 +67,10 @@ export default function AppSettings() {
   const SECTIONS = [
     { id: 'general', label: t('General', 'Général') },
     { id: 'appearance', label: t('Appearance', 'Apparence') },
+    { id: 'shortcuts', label: t('Shortcuts', 'Raccourcis') },
     { id: 'open-with', label: t('Open with', 'Ouvrir avec') },
     { id: 'about', label: t('About', 'À propos') },
-  ];
+  ].filter((s) => s.id !== 'shortcuts' || hasShortcuts);
   const THEME_OPTIONS = [
     { id: 'system', label: t('System', 'Système') },
     { id: 'light', label: t('Light', 'Clair') },
@@ -141,6 +146,7 @@ export default function AppSettings() {
       setAppVersionShown((await t0.win?.getAppVersionShown?.()) ?? true);
       setTweakableVersionsShown((await t0.win?.getTweakableVersionsShown?.()) ?? false);
       setTrayIcon((await t0.tray?.get?.()) ?? true);
+      setHasShortcuts(((await t0.shortcuts?.get?.())?.shortcuts?.length ?? 0) > 0);
     }
   };
   const closeModal = () => setOpen(false);
@@ -542,6 +548,21 @@ export default function AppSettings() {
                       />
                       <span>Français</span>
                     </label>
+                  </div>
+                </>
+              )}
+
+              {section === 'shortcuts' && (
+                <>
+                  <h2>{t('Global shortcuts', 'Raccourcis globaux')}</h2>
+                  <p className="a-help">
+                    {t(
+                      'Keys that work from anywhere, even while another app is in front. Click a key to change it, then press the new combination: Escape cancels, Backspace removes it.',
+                      'Des touches qui fonctionnent de partout, même quand une autre application est au premier plan. Cliquez sur une touche pour la changer, puis tapez la nouvelle combinaison : Échap annule, Retour arrière la retire.',
+                    )}
+                  </p>
+                  <div className="a-field">
+                    <ShortcutsSettings />
                   </div>
                 </>
               )}

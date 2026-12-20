@@ -1,0 +1,106 @@
+/*
+ * ShortcutsSettings.css - the list of the app's global shortcuts in Settings >
+ * Shortcuts (ShortcutsSettings.tsx). Scoped under .shortcuts-settings. It sits
+ * in a card of the Settings modal (AppSettings.css), so like it the dark
+ * variants use @media.
+ */
+.shortcuts-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* One shortcut: its name, its key (click to change), Default; a note below. */
+.shortcuts-settings .sc-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 160px) minmax(150px, 190px) auto;
+  align-items: center;
+  gap: 6px 10px;
+}
+.shortcuts-settings .sc-name {
+  font-size: 13px;
+}
+.shortcuts-settings .sc-key {
+  font: inherit;
+  font-family: ui-monospace, 'DejaVu Sans Mono', monospace;
+  font-size: 12px;
+  padding: 6px 9px;
+  border: 1px solid #c4c4cc;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.shortcuts-settings .sc-key:hover {
+  border-color: #a9a9b3;
+}
+.shortcuts-settings .sc-key.capturing {
+  outline: 2px solid #565663;
+  outline-offset: -1px;
+  font-family: inherit;
+  color: #6b6b73;
+}
+.shortcuts-settings .sc-btn {
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 10px;
+  justify-self: start;
+  border: 1px solid #c6c6ce;
+  border-radius: 6px;
+  background: linear-gradient(#fff, #f1f1f4);
+  color: #1f1f26;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+.shortcuts-settings .sc-btn:hover:not(:disabled) {
+  background: linear-gradient(#fafafb, #e8e8ec);
+  border-color: #b4b4bd;
+}
+.shortcuts-settings .sc-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.shortcuts-settings .sc-note {
+  grid-column: 2 / -1;
+  margin: 0;
+  font-size: 11px;
+  color: #6b6b73;
+}
+.shortcuts-settings .sc-note.bad {
+  font-size: 12px;
+  color: #cf2331;
+}
+.shortcuts-settings .sc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  .shortcuts-settings .sc-key {
+    background: #1b1b1f;
+    border-color: #45454d;
+  }
+  .shortcuts-settings .sc-key:hover {
+    border-color: #5a5a63;
+  }
+  .shortcuts-settings .sc-key.capturing {
+    outline-color: #8a8a96;
+    color: #a0a0a8;
+  }
+  .shortcuts-settings .sc-btn {
+    background: linear-gradient(#46464e, #393940);
+    color: #ededf1;
+    border-color: #55555e;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .shortcuts-settings .sc-btn:hover:not(:disabled) {
+    background: linear-gradient(#4f4f58, #424249);
+    border-color: #66666f;
+  }
+  .shortcuts-settings .sc-note {
+    color: #a0a0a8;
+  }
+  .shortcuts-settings .sc-note.bad {
+    color: #ff6b6b;
+  }
+}

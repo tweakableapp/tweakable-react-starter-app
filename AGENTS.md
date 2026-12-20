@@ -56,7 +56,7 @@ The build/run contract (declared in tweakable.json):
 
 Files:
 
-- electron/ - the app's Electron shell (identical to the Svelte template's - it is framework-neutral): main.cjs (frameless window, spawns + supervises the backend, owns the native surface: window zoom, nativeTheme theme, the About channel, the tray), preload.cjs (bridges window.tweakable.*), plus the backend supervision helpers. Reshape freely; add any Electron capability you need.
+- electron/ - the app's Electron shell (identical to the Svelte template's - it is framework-neutral): main.cjs (frameless window, spawns + supervises the backend, owns the native surface: window zoom, nativeTheme theme, the About channel, the tray), preload.cjs (bridges window.tweakable.*), plus the backend supervision helpers. Reshape freely; add any Electron capability you need (notifications, dialogs, ...). global-shortcuts.cjs - the app's global shortcuts (see GLOBAL SHORTCUTS below); desktop-shortcuts.cjs + dbus.cjs - how the Linux desktop holds them under Wayland.
 
 - vite.config.js + react-router.config.js - the Vite build (React Router's plugin) + the framework config (ssr: true). There is no @vitejs/plugin-react - React Router bundles React itself.
 
@@ -177,7 +177,17 @@ app/components/AppSettings.tsx (mounted once in root.tsx's frame) is fully malle
 
 NATIVE CAPABILITIES (THE TRAY, AND ADDING MORE)
 
-The app owns a real system tray in electron/main.cjs - reshape the menu, change the icon, add close-to-tray. The same goes for any native power: notifications, file dialogs, badges, global shortcuts, a custom menu bar, window defaults - call the Electron API in main.cjs and, if the renderer needs it, expose it through electron/preload.cjs. There are no core "doors". (What you cannot touch: the assistant window, the assistant affordance, the license gate, and the core's apply/approval gate - those are guaranteed.)
+The app owns a real system tray in electron/main.cjs - reshape the menu, change the icon, add close-to-tray. The same goes for any native power: notifications, file dialogs, badges, a custom menu bar, window defaults - call the Electron API in main.cjs and, if the renderer needs it, expose it through electron/preload.cjs. There are no core "doors". (What you cannot touch: the assistant window, the assistant affordance, the license gate, and the core's apply/approval gate - those are guaranteed.)
+
+GLOBAL SHORTCUTS (KEYS THAT WORK FROM ANYWHERE)
+
+A global shortcut works even while another app has the focus. NEVER call Electron's globalShortcut.register() yourself: on Linux under Wayland such a key also reaches the app in front, or does not come at all. Use electron/global-shortcuts.cjs, already wired in electron/main.cjs as globalShortcuts:
+
+- To add one, call globalShortcuts.define({ id, label, key, run }) in electron/main.cjs, next to where globalShortcuts is created. id: stable, never shown. label: a function returning t('English', 'Français'), shown in Settings. key: the default key, in Electron's accelerator syntax ('Control+Alt+N'). run: optional, what it does in the main process.
+- A press also reaches the page: window.tweakable.shortcuts.onPressed((id) => ...) (it returns an unsubscribe function). A shortcut whose effect is in the page needs no run.
+- Every defined shortcut shows by itself in Settings > Shortcuts (app/components/ShortcutsSettings.tsx), where the user changes, removes or resets its key. The section appears as soon as the app has one shortcut. The user's keys are kept in the app's preferences (prefs.shortcuts), not in the database.
+- On Linux under Wayland the DESKTOP can hold the keys (electron/desktop-shortcuts.cjs, over electron/dbus.cjs), but it asks the user in a window of its own. That window must never come out of the blue: it is only asked from Settings > Shortcuts ("Confirm with the system", or a changed key once the system holds keys). Until then a key is the app's own grab (status 'shared'). Do not add code that asks the desktop at launch.
+- A shortcut for the page only while the app has the focus is NOT a global shortcut: handle its keydown in the page.
 
 
 TESTS
@@ -187,6 +197,8 @@ This app ships example tests you can copy to test your own changes. There are tw
 - Unit tests (Vitest) - fast, in-process, no browser. The example is app/database/notes/notesService.test.ts: it drives the real service + repository + runInTransaction against a throwaway SQLite database (it points TWEAKABLE_APP_DIR at a temp folder so it never touches the real data.db). Config: vitest.config.ts (runs app/**/*.test.ts).
 
 - End-to-end tests (Playwright) - a real browser driving the running app, so they cover the whole stack (React front-end -> loaders/actions -> the app's own Express/React Router backend -> SQLite -> back). The example is e2e/home.spec.ts; config is playwright.config.ts (it builds the app and starts the real server.js on a throwaway database).
+
+The Electron-side shortcut files have their own unit tests under app/electron/ (they load electron/*.cjs; on Linux they talk through a private dbus-daemon to a stand-in portal).
 
 Writing tests. Mirror the examples:
 
