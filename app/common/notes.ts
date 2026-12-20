@@ -54,7 +54,7 @@ export interface NoteInput {
 }
 
 /**
- * The overview numbers (top pane, when no note is selected), computed by the
+ * The overview numbers (the top pane's Notes overview tab), computed by the
  * database.
  */
 export interface NoteStats {

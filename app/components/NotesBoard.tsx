@@ -2,14 +2,21 @@
 // NotesBoard.tsx - the bottom pane: every note as a card on a board. Drag a
 // card to move it, drag its bottom-right grip to resize it (double-click the
 // grip: height fits the text again) - position + size are saved in the app
-// database. Click a card to edit it in the top pane, click the empty board to
-// go back to the overview.
+// database. Click a card to highlight its note (in the list too), click the
+// empty board to clear that. Double-click a card - or click the pencil that
+// shows on it under the pointer or the keyboard focus - to edit its note.
 //
 // The pane is zoomable (CSS zoom on a parent), so a drag converts the pointer's
 // screen movement into board pixels by dividing by `zoom`.
 //==============================================================================
 
-import { useState, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { useLang } from '../lang';
 import { NOTE_CARD, noteColorVars, type Note } from '../common/notes';
 import { cssVars } from './cssVars';
@@ -23,6 +30,10 @@ interface Props {
    */
   zoom: number;
   onSelect: (id: number | null) => void;
+  /**
+   * Open this note in the editor (a double-click on its card, or its pencil).
+   */
+  onOpen: (id: number) => void;
   onMove: (id: number, x: number, y: number) => void;
   /**
    * A null height means "fits its text".
@@ -54,12 +65,23 @@ export default function NotesBoard({
   selectedId,
   zoom,
   onSelect,
+  onOpen,
   onMove,
   onResize,
   onMenu,
 }: Props) {
   const { t } = useLang();
   const [live, setLive] = useState<Live | null>(null);
+
+  // The highlighted note's card comes into view (a note picked in the list may
+  // be on a part of the board that is scrolled away).
+  const boardRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (selectedId === null) return;
+    boardRef.current
+      ?.querySelector(`[data-note-id="${selectedId}"]`)
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [selectedId]);
 
   if (notes.length === 0) {
     return (
@@ -165,10 +187,11 @@ export default function NotesBoard({
   };
 
   return (
-    // Clicking the empty board (not a card) goes back to the overview.
+    // Clicking the empty board (not a card) clears the highlighted note.
     <div
       className="notes-board"
       style={{ width, height }}
+      ref={boardRef}
       onClick={(e) => {
         if (e.target === e.currentTarget) onSelect(null);
       }}
@@ -187,6 +210,7 @@ export default function NotesBoard({
             tabIndex={0}
             aria-label={note.title}
             aria-pressed={note.id === selectedId}
+            data-note-id={note.id}
             style={{
               left: g.x,
               top: g.y,
@@ -195,14 +219,39 @@ export default function NotesBoard({
               ...cssVars(noteColorVars(note.color)),
             }}
             onPointerDown={(e) => startMove(e, note)}
+            onDoubleClick={() => onOpen(note.id)}
             onContextMenu={(e) => onMenu(e, note.id)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
+              // On a card with the keyboard focus: Space highlights its note,
+              // Enter opens it in the editor (like a double-click).
+              if (e.target !== e.currentTarget) return; // a key on the card's own buttons
+              if (e.key === ' ') {
                 e.preventDefault();
                 onSelect(note.id);
+              } else if (e.key === 'Enter') {
+                e.preventDefault();
+                onOpen(note.id);
               }
             }}
           >
+            {/*
+             * The pencil: shown while the pointer is on the card or the
+             * keyboard focus in it. Its own press must not start a drag of the
+             * card.
+             */}
+            <button
+              className="nb-card-edit"
+              type="button"
+              aria-label={t('Edit the note', 'Modifier la note')}
+              title={t('Edit the note', 'Modifier la note')}
+              onPointerDown={(e) => e.stopPropagation()}
+              onDoubleClick={(e) => e.stopPropagation()}
+              onClick={() => onOpen(note.id)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1zM14.5 6.5l3 3" />
+              </svg>
+            </button>
             <strong className="nb-card-title">{note.title}</strong>
             {note.body && <p className="nb-card-body">{note.body}</p>}
             <span

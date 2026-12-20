@@ -2,8 +2,11 @@
 // NotesOverview.tsx - the "Notes overview" tab of the top pane: the notes at a
 // glance (how many, how many this week, how many of each color - counted by the
 // database, see getStats in app/database/notes/notesService.ts) and the most
-// recently edited notes (click one to open it), as two compact cards side by
-// side (they wrap on a narrow pane).
+// recently edited notes (click one to open it), laid straight on the pane like
+// a page of a notebook: a big serif count on the left with the week's and the
+// colors' figures under it, the recent notes on the right (under it when the
+// pane is narrow). The serif face is the system's own (`--font-serif` in
+// ui.css).
 //==============================================================================
 
 import { useEffect, useState } from 'react';
@@ -48,67 +51,79 @@ export default function NotesOverview({ stats, notes, onSelect }: Props) {
     return c ? t(c.en, c.fr) : id;
   };
 
+  // "Yellow: 2 notes" - a color's count in words (its tooltip, and what a
+  // screen reader says: on screen it is only a dot and a number).
+  const colorCount = (id: string, count: number) => {
+    const noun = count === 1 ? t('note', 'note') : t('notes', 'notes');
+    return t(`${colorName(id)}: ${count} ${noun}`, `${colorName(id)} : ${count} ${noun}`);
+  };
+
   return (
     <div className="notes-overview">
-      <section
-        className="no-glance"
-        aria-label={t('Your notes at a glance', 'Vos notes en un coup d’œil')}
-      >
-        <h3 className="no-label">{t('Your notes', 'Vos notes')}</h3>
-        <div className="no-headline">
-          <span className="no-count">{stats.total}</span>
-          <span className="no-count-label">
-            {stats.total === 1 ? t('note', 'note') : t('notes', 'notes')}
-          </span>
-          {stats.lastWeek > 0 && (
-            <span className="no-week">
-              {t(`+${stats.lastWeek} this week`, `+${stats.lastWeek} cette semaine`)}
+      <div className="no-page">
+        <section aria-label={t('Your notes at a glance', 'Vos notes en un coup d’œil')}>
+          <p className="no-headline">
+            <span className="no-count">{stats.total}</span>
+            <span className="no-count-label">
+              {stats.total === 1 ? t('note', 'note') : t('notes', 'notes')}
             </span>
+          </p>
+          {stats.lastWeek > 0 && (
+            <p className="no-week">
+              {t(
+                `${stats.lastWeek} new this week`,
+                stats.lastWeek === 1
+                  ? '1 nouvelle cette semaine'
+                  : `${stats.lastWeek} nouvelles cette semaine`,
+              )}
+            </p>
           )}
-        </div>
-
-        {stats.perColor.length > 0 && (
-          <ul className="no-chips">
-            {stats.perColor.map((c) => (
-              <li key={c.color} className="no-chip" style={cssVars(noteColorVars(c.color))}>
-                <span className="no-dot" aria-hidden="true" />
-                {colorName(c.color)}
-                <strong>{c.count}</strong>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="no-glance no-recent-card">
-        {recent.length > 0 ? (
-          <>
-            <h3 className="no-label">{t('Recently edited', 'Modifiées récemment')}</h3>
-            <ul className="no-recent">
-              {recent.map((note) => (
-                <li key={note.id}>
-                  <button className="no-recent-row" type="button" onClick={() => onSelect(note.id)}>
-                    <span
-                      className="no-dot"
-                      style={cssVars(noteColorVars(note.color))}
-                      aria-hidden="true"
-                    />
-                    <span className="no-recent-title">{note.title}</span>
-                    <span className="no-recent-when">{ago(note.updated_at)}</span>
-                  </button>
+          {stats.perColor.length > 0 && (
+            <ul className="no-colors">
+              {stats.perColor.map((c) => (
+                <li
+                  key={c.color}
+                  style={cssVars(noteColorVars(c.color))}
+                  title={colorCount(c.color, c.count)}
+                  aria-label={colorCount(c.color, c.count)}
+                >
+                  <span className="no-dot" aria-hidden="true" />
+                  {c.count}
                 </li>
               ))}
             </ul>
-          </>
-        ) : (
-          <p className="no-empty">
-            {t(
-              'Add a note on the left to get started.',
-              'Ajoutez une note à gauche pour commencer.',
-            )}
-          </p>
-        )}
-      </section>
+          )}
+        </section>
+
+        <section>
+          {recent.length > 0 ? (
+            <>
+              <h3 className="no-label">{t('Recently edited', 'Modifiées récemment')}</h3>
+              <ul className="no-recent">
+                {recent.map((note) => (
+                  <li key={note.id}>
+                    <button
+                      className="no-recent-row"
+                      type="button"
+                      onClick={() => onSelect(note.id)}
+                    >
+                      <span className="no-recent-title">{note.title}</span>
+                      <span className="no-recent-when">{ago(note.updated_at)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="no-empty">
+              {t(
+                'Add a note on the left to get started.',
+                'Ajoutez une note à gauche pour commencer.',
+              )}
+            </p>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

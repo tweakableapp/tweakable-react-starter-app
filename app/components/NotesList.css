@@ -4,12 +4,56 @@
   flex-direction: column;
   gap: 10px;
 }
-.notes-list .nl-add {
+/*
+ * The "new note" card: an empty, dashed card to write a title on. It turns into
+ * a plain field while it is used.
+ */
+.notes-list .nl-new {
   display: flex;
+  align-items: center;
   gap: 6px;
+  min-height: 34px;
+  padding: 0 4px 0 9px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 8px;
+  color: var(--muted);
 }
-.notes-list .nl-add .ui-input {
+.notes-list .nl-new:hover {
+  border-color: var(--muted);
+}
+.notes-list .nl-new:focus-within,
+.notes-list .nl-new.filled {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.notes-list .nl-new svg {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.notes-list .nl-new input {
   flex: 1 1 auto;
+  min-width: 0;
+  padding: 7px 0;
+  font: inherit;
+  font-size: 0.88rem;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+}
+.notes-list .nl-new input::placeholder {
+  font-weight: 600;
+  color: var(--muted);
+}
+.notes-list .nl-new .ui-btn {
+  padding: 3px 9px;
+  font-size: 0.8rem;
 }
 .notes-list .nl-empty {
   margin: 4px 0 0;
@@ -22,23 +66,31 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 6px;
 }
+/*
+ * A note's card, in the note's color (`--card` = the light one, or the dark one
+ * in dark mode), like the cards on the board.
+ */
 .notes-list .nl-row {
+  --card: var(--note-bg);
+  --card-shade: #000;
   position: relative;
   display: flex;
-  align-items: center;
-  gap: 4px;
-  padding-right: 4px;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
+  background: var(--card);
+  color: #1a1a1a;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 .notes-list .nl-row:hover {
-  background: var(--hover);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.14),
+    0 2px 7px rgba(0, 0, 0, 0.12);
 }
 .notes-list .nl-row.selected {
-  background: var(--bg);
-  border-color: var(--border-strong);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 /* Drag and drop: the dragged note fades, a line shows where it will land. */
 .notes-list .nl-row.dragging {
@@ -56,10 +108,10 @@
   pointer-events: none;
 }
 .notes-list .nl-row.drop-before::before {
-  top: -3px;
+  top: -5px;
 }
 .notes-list .nl-row.drop-after::after {
-  bottom: -3px;
+  bottom: -5px;
 }
 .notes-list .reordering .nl-pick {
   cursor: grabbing;
@@ -68,40 +120,69 @@
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 10px 8px;
   font: inherit;
-  font-size: 0.88rem;
   text-align: left;
   border: none;
+  border-radius: inherit;
   background: transparent;
-  color: var(--text);
+  color: inherit;
   cursor: pointer;
   user-select: none;
 }
-.notes-list .nl-dot {
-  flex: 0 0 auto;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--note-bg);
-  border: 1px solid rgba(0, 0, 0, 0.25);
-}
-.notes-list .nl-title {
+.notes-list .nl-title,
+.notes-list .nl-snippet {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.notes-list .nl-row.selected .nl-title {
+.notes-list .nl-title {
+  font-size: 0.88rem;
   font-weight: 600;
 }
+.notes-list .nl-snippet {
+  font-size: 0.78rem;
+  opacity: 0.62;
+}
 /*
- * The dot keeps the light (pastel) color in dark mode too - it reads better on
- * a dark row.
+ * The pencil (edit) and the delete button show over the card's top-right corner
+ * while the pointer is on the card (or the keyboard focus on one of them).
  */
+.notes-list .nl-over {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  opacity: 0;
+  background: var(--card);
+  color: inherit;
+}
+.notes-list .nl-over.nl-edit {
+  right: 28px;
+}
+.notes-list .nl-edit svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.notes-list .nl-row:hover .nl-over,
+.notes-list .nl-over:focus-visible {
+  opacity: 1;
+}
+.notes-list .nl-over:hover {
+  background: color-mix(in srgb, var(--card) 86%, var(--card-shade));
+  color: inherit;
+}
 @media (prefers-color-scheme: dark) {
-  .notes-list .nl-dot {
-    border-color: transparent;
+  .notes-list .nl-row {
+    --card: var(--note-bg-dark);
+    --card-shade: #fff;
+    color: #f0f0f2;
+    border-color: rgba(255, 255, 255, 0.08);
   }
 }

@@ -1,14 +1,17 @@
 //==============================================================================
-// NotesList.tsx - the left panel: add a note, search the notes, pick one to
-// edit, drag one to a new place in the list (not while searching: the hidden
-// notes would have no clear place).
+// NotesList.tsx - the left panel: a stack of small note cards, each in its
+// note's color. Add a note (the dashed card on top: type a title, Enter),
+// search the notes (the box the header's magnifier opens), click one to
+// highlight it (on the board too), double-click it - or click the pencil that
+// shows on it - to edit it, drag one to a new place in the list (not while
+// searching: the hidden notes would have no clear place).
 //
 // It only DISPLAYS the notes it is given and reports what the user does (onAdd
-// / onSelect / onRemove / onReorder); HomePage owns the data and talks to the
-// backend.
+// / onSelect / onOpen / onRemove / onReorder); HomePage owns the data and talks
+// to the backend.
 //==============================================================================
 
-import { useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { useLang } from '../lang';
 import { noteColorVars, type Note } from '../common/notes';
 import { cssVars } from './cssVars';
@@ -22,6 +25,10 @@ interface Props {
    */
   onAdd: (title: string) => Promise<boolean>;
   onSelect: (id: number) => void;
+  /**
+   * Open this note in the editor (a double-click on it, or its pencil).
+   */
+  onOpen: (id: number) => void;
   onRemove: (id: number) => void;
   /**
    * A note was dragged to a new place: every note id, in the new order (top
@@ -32,14 +39,23 @@ interface Props {
    * Right-click on a note: HomePage opens its context menu there.
    */
   onMenu: (e: MouseEvent, id: number) => void;
+  /**
+   * Whether the search box shows (the magnifier in the panel's header, in
+   * HomePage, toggles it). Closing it clears the search.
+   */
+  searchOpen: boolean;
+  /**
+   * The search box asks to be closed: Escape in it, or no note is left.
+   */
+  onSearchClose: () => void;
 }
 
 // --- Drag and drop to reorder ---
 /**
  * A press on a note becomes a drag once the pointer moves past DRAG_THRESHOLD
- * pixels (less is a click: it opens the note). While dragging, a line shows
- * where the note will land, and holding the pointer near the top or bottom edge
- * of the scrolling panel scrolls it. Escape cancels.
+ * pixels (less is a click: it highlights the note). While dragging, a line
+ * shows where the note will land, and holding the pointer near the top or
+ * bottom edge of the scrolling panel scrolls it. Escape cancels.
  */
 const DRAG_THRESHOLD = 4;
 /**
@@ -63,6 +79,16 @@ type Drag = { id: number; from: number; slot: number };
  */
 const dropSlotOf = (d: Drag) => (d.slot !== d.from && d.slot !== d.from + 1 ? d.slot : null);
 
+/**
+ * The line shown under a card's title: the first line of the note's text that
+ * is not empty.
+ */
+const snippet = (body: string) =>
+  body
+    .split('\n')
+    .map((line) => line.trim())
+    .find((line) => line !== '') ?? '';
+
 function scrollParent(el: HTMLElement): HTMLElement | null {
   for (let p = el.parentElement; p; p = p.parentElement) {
     const overflow = getComputedStyle(p).overflowY;
@@ -76,13 +102,26 @@ export default function NotesList({
   selectedId,
   onAdd,
   onSelect,
+  onOpen,
   onRemove,
   onReorder,
   onMenu,
+  searchOpen,
+  onSearchClose,
 }: Props) {
   const { t } = useLang();
   const [newTitle, setNewTitle] = useState('');
   const [query, setQuery] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // Opening the search box puts the cursor in it; closing it (or deleting the
+  // last note, which hides it) brings the full list back.
+  const noNotes = notes.length === 0;
+  useEffect(() => {
+    if (!searchOpen) setQuery('');
+    else if (noNotes) onSearchClose();
+    else searchRef.current?.focus();
+  }, [searchOpen, noNotes, onSearchClose]);
 
   // Case-insensitive search in the title and the text.
   const q = query.trim().toLowerCase();
@@ -186,24 +225,30 @@ export default function NotesList({
   return (
     <div className="notes-list">
       <form
-        className="nl-add"
+        className={`nl-new${newTitle.trim() !== '' ? ' filled' : ''}`}
         onSubmit={(e) => {
           e.preventDefault();
           void add();
         }}
       >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
         <input
-          className="ui-input"
           placeholder={t('New note title…', 'Titre de la nouvelle note…')}
+          aria-label={t('New note title', 'Titre de la nouvelle note')}
           value={newTitle}
           onChange={(e) => setNewTitle(e.target.value)}
         />
-        <button className="ui-btn primary" type="submit">
-          {t('Add', 'Ajouter')}
-        </button>
+        {newTitle.trim() !== '' && (
+          <button className="ui-btn primary" type="submit">
+            {t('Add', 'Ajouter')}
+          </button>
+        )}
       </form>
 
-      {notes.length > 0 && (
+      {searchOpen && notes.length > 0 && (
         <div className="ui-search">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
@@ -215,7 +260,9 @@ export default function NotesList({
             placeholder={t('Search notes…', 'Rechercher des notes…')}
             aria-label={t('Search notes', 'Rechercher des notes')}
             value={query}
+            ref={searchRef}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => e.key === 'Escape' && onSearchClose()}
           />
         </div>
       )}
@@ -235,42 +282,57 @@ export default function NotesList({
           aria-label={t('Notes list', 'Liste des notes')}
           ref={rowsRef}
         >
-          {visible.map((note, i) => (
-            <li
-              key={note.id}
-              className={[
-                'nl-row',
-                note.id === selectedId && 'selected',
-                drag?.id === note.id && 'dragging',
-                dropSlot === i && 'drop-before',
-                dropSlot === visible.length && i === visible.length - 1 && 'drop-after',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-              style={cssVars(noteColorVars(note.color))}
-              onContextMenu={(e) => onMenu(e, note.id)}
-            >
-              <button
-                className="nl-pick"
-                type="button"
-                aria-current={note.id === selectedId ? 'true' : undefined}
-                onPointerDown={(e) => startDrag(e, note)}
-                onClick={() => justDragged.current || onSelect(note.id)}
+          {visible.map((note, i) => {
+            const preview = snippet(note.body);
+            return (
+              <li
+                key={note.id}
+                className={[
+                  'nl-row',
+                  note.id === selectedId && 'selected',
+                  drag?.id === note.id && 'dragging',
+                  dropSlot === i && 'drop-before',
+                  dropSlot === visible.length && i === visible.length - 1 && 'drop-after',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                style={cssVars(noteColorVars(note.color))}
+                onContextMenu={(e) => onMenu(e, note.id)}
               >
-                <span className="nl-dot" aria-hidden="true" />
-                <span className="nl-title">{note.title}</span>
-              </button>
-              <button
-                className="ui-icon-btn"
-                type="button"
-                aria-label={t('Delete', 'Supprimer')}
-                title={t('Delete', 'Supprimer')}
-                onClick={() => onRemove(note.id)}
-              >
-                &times;
-              </button>
-            </li>
-          ))}
+                <button
+                  className="nl-pick"
+                  type="button"
+                  aria-current={note.id === selectedId ? 'true' : undefined}
+                  onPointerDown={(e) => startDrag(e, note)}
+                  onClick={() => justDragged.current || onSelect(note.id)}
+                  onDoubleClick={() => onOpen(note.id)}
+                >
+                  <span className="nl-title">{note.title}</span>
+                  {preview && <span className="nl-snippet">{preview}</span>}
+                </button>
+                <button
+                  className="ui-icon-btn nl-over nl-edit"
+                  type="button"
+                  aria-label={t('Edit the note', 'Modifier la note')}
+                  title={t('Edit the note', 'Modifier la note')}
+                  onClick={() => onOpen(note.id)}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1zM14.5 6.5l3 3" />
+                  </svg>
+                </button>
+                <button
+                  className="ui-icon-btn nl-over nl-remove"
+                  type="button"
+                  aria-label={t('Delete', 'Supprimer')}
+                  title={t('Delete', 'Supprimer')}
+                  onClick={() => onRemove(note.id)}
+                >
+                  &times;
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

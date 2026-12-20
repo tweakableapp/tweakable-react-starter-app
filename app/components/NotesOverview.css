@@ -1,82 +1,61 @@
 /*
  * NotesOverview.css - the overview in the top pane (NotesOverview.tsx). Scoped
  * under .notes-overview.
+ *
+ * The two columns are laid out by the PANE's width (a container query), not the
+ * window's: the left panel is resizable, so the pane can be narrow in a wide
+ * window.
  */
 .notes-overview {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  align-items: stretch;
+  container-type: inline-size;
 }
-/*
- * A card: compact (capped, never stretched to the pane's width), on the surface
- * color. It shrinks a little before wrapping, so the two stay side by side in a
- * narrower window.
- */
-.notes-overview .no-glance {
-  box-sizing: border-box;
-  flex: 1 1 220px;
-  max-width: 270px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+.notes-overview .no-page {
+  display: grid;
+  grid-template-columns: minmax(0, 230px) minmax(0, 400px);
+  gap: 18px 36px;
+  padding: 2px 2px 0;
 }
-.notes-overview .no-glance.no-recent-card {
-  flex-basis: 260px;
-  max-width: 340px;
+@container (max-width: 440px) {
+  .notes-overview .no-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .notes-overview .no-headline {
+  margin: 0;
   display: flex;
   align-items: baseline;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--font-serif);
 }
 .notes-overview .no-count {
-  font-size: 2rem;
-  font-weight: 700;
-  line-height: 1;
+  font-size: 3.6rem;
+  line-height: 0.95;
   color: var(--heading);
-  font-variant-numeric: tabular-nums;
 }
 .notes-overview .no-count-label {
-  font-size: 0.95rem;
-  color: var(--text);
+  font-size: 1.3rem;
+  font-style: italic;
+  color: var(--muted);
 }
 .notes-overview .no-week {
-  margin-left: 6px;
-  padding: 1px 8px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--ok);
-  background: color-mix(in srgb, var(--ok) 12%, transparent);
-  border-radius: 999px;
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
 }
-.notes-overview .no-chips {
+.notes-overview .no-colors {
   list-style: none;
-  margin: 0;
+  margin: 7px 0 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px 12px;
+  font-size: 0.82rem;
+  color: var(--muted);
 }
-.notes-overview .no-chip strong {
-  font-weight: 600;
-}
-.notes-overview .no-chip {
+.notes-overview .no-colors li {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 2px 10px 2px 6px;
-  font-size: 0.8rem;
-  font-variant-numeric: tabular-nums;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  gap: 5px;
 }
 .notes-overview .no-dot {
   flex: 0 0 auto;
@@ -87,11 +66,11 @@
   border: 1px solid rgba(0, 0, 0, 0.25);
 }
 .notes-overview .no-label {
-  margin: 0;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  margin: 4px 0 6px;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-style: italic;
+  font-weight: 400;
   color: var(--muted);
 }
 .notes-overview .no-recent {
@@ -99,34 +78,38 @@
   margin: 0;
   padding: 0;
 }
+/* A recent note: its title, its age at the end of the line, a dotted rule. */
 .notes-overview .no-recent-row {
   width: 100%;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 6px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
   font: inherit;
-  font-size: 0.86rem;
   text-align: left;
   color: var(--text);
   background: transparent;
   border: none;
-  border-radius: var(--radius);
+  border-bottom: 1px dotted var(--border-strong);
   cursor: pointer;
 }
-.notes-overview .no-recent-row:hover {
-  background: var(--hover);
+.notes-overview .no-recent-row:hover .no-recent-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .notes-overview .no-recent-title {
-  flex: 1 1 auto;
   min-width: 0;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .notes-overview .no-recent-when {
   flex: 0 0 auto;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   color: var(--muted);
 }
 .notes-overview .no-empty {

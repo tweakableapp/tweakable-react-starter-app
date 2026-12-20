@@ -54,6 +54,47 @@
   font-size: 0.9rem;
   overflow-wrap: anywhere;
 }
+/*
+ * The pencil in the card's top-right corner, on a patch of the card's own color
+ * so it reads over the title.
+ */
+.notes-board .nb-card-edit {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 6px;
+  background: var(--note-bg);
+  color: inherit;
+  cursor: pointer;
+  opacity: 0;
+}
+.notes-board .nb-card:hover .nb-card-edit,
+.notes-board .nb-card:focus .nb-card-edit,
+.notes-board .nb-card-edit:focus-visible {
+  opacity: 1;
+}
+.notes-board .nb-card.dragging .nb-card-edit {
+  opacity: 0;
+}
+.notes-board .nb-card-edit:hover {
+  background: color-mix(in srgb, var(--note-bg) 86%, #000);
+}
+.notes-board .nb-card-edit svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .notes-board .nb-card-body {
   margin: 0;
   font-size: 0.8rem;
@@ -101,5 +142,12 @@
     background: var(--note-bg-dark);
     color: #f0f0f2;
     border-color: rgba(255, 255, 255, 0.08);
+  }
+  .notes-board .nb-card-edit {
+    background: var(--note-bg-dark);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+  .notes-board .nb-card-edit:hover {
+    background: color-mix(in srgb, var(--note-bg-dark) 82%, #fff);
   }
 }

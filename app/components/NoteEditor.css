@@ -1,19 +1,49 @@
 /*
- * NoteEditor.css - the note editor in the top pane (NoteEditor.tsx). Scoped
- * under .note-editor.
+ * NoteEditor.css - the note editor's dialog (NoteEditor.tsx). Scoped under
+ * .note-editor (the dialog) and .note-editor-scrim (the dimmed area around it).
  */
+.note-editor-scrim {
+  position: fixed;
+  /*
+   * Start below the app's 32px titlebar, so the Assistant button there stays
+   * visible + clickable (same as the Settings modal).
+   */
+  inset: 32px 0 0 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+}
 .note-editor {
-  height: 100%;
-  min-height: 160px;
-  max-width: 860px;
+  width: min(620px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  gap: 12px;
+  padding: 14px 18px 16px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.45);
+}
+.note-editor .ne-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
+}
+.note-editor .ne-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--heading);
 }
 /* The note itself: a sheet in its color, like its card on the board. */
 .note-editor .ne-paper {
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -24,7 +54,7 @@
   border-radius: 10px;
   box-shadow: var(--shadow);
 }
-/* Borderless fields on the paper; a soft ring shows the one being edited. */
+/* Borderless fields on the paper; a lighter patch shows the one in use. */
 .note-editor .ne-title,
 .note-editor .ne-body {
   box-sizing: border-box;
@@ -33,31 +63,58 @@
   padding: 4px 6px;
   font: inherit;
   color: inherit;
-  background: transparent;
-  border: 1px solid transparent;
+  background-color: transparent;
+  border: none;
   border-radius: var(--radius);
 }
 .note-editor .ne-title:focus,
 .note-editor .ne-body:focus {
   outline: none;
-  background: rgba(255, 255, 255, 0.35);
-  border-color: rgba(0, 0, 0, 0.12);
+  background-color: rgba(255, 255, 255, 0.4);
 }
 .note-editor .ne-title::placeholder,
 .note-editor .ne-body::placeholder {
   color: inherit;
   opacity: 0.45;
 }
+/* The title line: the title, then a pencil - "this is yours to write". */
+.note-editor .ne-title-line {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: text;
+}
+.note-editor .ne-title-line.invalid {
+  border-color: var(--danger);
+}
 .note-editor .ne-title {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: 1.1rem;
   font-weight: 700;
 }
-.note-editor .ne-title.invalid {
-  border-color: var(--danger);
+.note-editor .ne-pencil {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.5;
+}
+.note-editor .ne-title-line:hover .ne-pencil,
+.note-editor .ne-title-line:focus-within .ne-pencil {
+  opacity: 0.85;
 }
 .note-editor .ne-body {
-  flex: 1 1 auto;
-  min-height: 40px;
+  flex: 0 0 auto;
+  height: 210px;
   resize: none;
   font-size: 0.92rem;
   line-height: 1.55;
@@ -131,7 +188,6 @@
   }
   .note-editor .ne-title:focus,
   .note-editor .ne-body:focus {
-    background: rgba(0, 0, 0, 0.18);
-    border-color: rgba(255, 255, 255, 0.14);
+    background-color: rgba(0, 0, 0, 0.2);
   }
 }

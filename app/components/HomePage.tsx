@@ -5,9 +5,12 @@
 //     reorder (NotesList).
 //   - TOP (resizable): tabs - Notes overview (NotesOverview), App help
 //     (AppHelp), Try asking the Assistant (AskIdeas), Tweakable help
-//     (TweakableHelp), + the open note's own tab with its editor (NoteEditor).
+//     (TweakableHelp).
 //   - BOTTOM (zoomable): the notes as cards on a board you can drag around
 //     (NotesBoard).
+// A click on a note (in the list or on the board) HIGHLIGHTS it in both
+// (selectedId); a double-click, or the pencil on it, OPENS it in the editor, a
+// dialog over the page (editingId, NoteEditor).
 // This page owns the data: it talks to the app's own backend (/api/notes,
 // through notesApi) and hands the notes to the components, which only display
 // them and report what the user did. The notes, their stats, the sizes + board
@@ -25,13 +28,7 @@ import type {
 } from 'react';
 import { useLoaderData } from 'react-router';
 import { useLang } from '../lang';
-import {
-  noteColorVars,
-  type Note,
-  type NoteInput,
-  type NoteStats,
-  type SkippedFile,
-} from '../common/notes';
+import { type Note, type NoteInput, type NoteStats, type SkippedFile } from '../common/notes';
 import type { Layout } from '../database/settings/settingsService';
 import { notesApi } from './notesApi';
 import { tw } from '../tweakable';
@@ -42,7 +39,6 @@ import NotesOverview from './NotesOverview';
 import AskIdeas from './AskIdeas';
 import AppHelp from './AppHelp';
 import TweakableHelp from './TweakableHelp';
-import { cssVars } from './cssVars';
 import NotesBoard from './NotesBoard';
 import WelcomeModal from './WelcomeModal';
 import ContextMenu, { type MenuItem } from './ContextMenu';
@@ -68,10 +64,20 @@ export default function HomePage() {
   // confirms.
   const [notes, setNotes] = useState<Note[]>(() => data.notes);
   const [stats, setStats] = useState<NoteStats>(() => data.stats);
+  // The highlighted note (in the list and on the board), and the one open in
+  // the editor dialog. Opening a note highlights it too.
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const openNote = useCallback((id: number) => {
+    setSelectedId(id);
+    setEditingId(id);
+  }, []);
+  // Whether the left panel's search box shows (the magnifier in its header).
+  const [notesSearch, setNotesSearch] = useState(false);
+  const closeNotesSearch = useCallback(() => setNotesSearch(false), []);
   const [showWelcome, setShowWelcome] = useState(() => !data.welcomeSeen);
   const [errorMsg, setErrorMsg] = useState('');
-  const selected = notes.find((n) => n.id === selectedId) ?? null;
+  const editing = notes.find((n) => n.id === editingId) ?? null;
 
   // The API localizes server-side messages: always send the app's CURRENT
   // language.
@@ -96,7 +102,7 @@ export default function HomePage() {
     try {
       const note = await notesApi.create(langRef.current, { title });
       setNotes((all) => [note, ...all]);
-      setSelectedId(note.id);
+      openNote(note.id);
       setErrorMsg('');
       void refreshStats();
       return true;
@@ -210,7 +216,7 @@ export default function HomePage() {
       const result = await notesApi.importFiles(langRef.current, paths);
       if (result.notes.length) {
         setNotes((all) => [...result.notes, ...all]);
-        setSelectedId(result.notes[0].id);
+        openNote(result.notes[0].id);
         void refreshStats();
       }
       setErrorMsg(skippedMessage(result.skipped));
@@ -245,7 +251,7 @@ export default function HomePage() {
     setMenu({ x: e.clientX, y: e.clientY, id, onBoard });
   };
   const noteMenuItems = (note: Note, onBoard: boolean): MenuItem[] => [
-    { label: t('Open', 'Ouvrir'), onSelect: () => setSelectedId(note.id) },
+    { label: t('Edit', 'Modifier'), onSelect: () => openNote(note.id) },
     { label: t('Duplicate', 'Dupliquer'), onSelect: () => void duplicateNote(note) },
     ...(onBoard
       ? [
@@ -270,15 +276,14 @@ export default function HomePage() {
       await notesApi.remove(langRef.current, id);
       setNotes((all) => all.filter((n) => n.id !== id));
       setSelectedId((sel) => (sel === id ? null : sel));
+      setEditingId((cur) => (cur === id ? null : cur));
       void refreshStats();
     } catch (e) {
       fail(e);
     }
   };
 
-  // --- The top pane's tabs: four fixed views + the open note's own tab ---
-  // Opening a note (from the list, the board or the overview) shows its tab;
-  // clicking a fixed tab closes the note.
+  // --- The top pane's tabs: four fixed views ---
   type TopTab = 'overview' | 'ideas' | 'app-help' | 'tweakable-help';
   const [tab, setTab] = useState<TopTab>('overview');
   const topTabs: { id: TopTab; label: string }[] = [
@@ -287,14 +292,8 @@ export default function HomePage() {
     { id: 'ideas', label: t('Try asking the Assistant', "Essayez de demander à l'Assistant") },
     { id: 'tweakable-help', label: t('Tweakable help', 'Aide Tweakable') },
   ];
-  // The tab shown when no note is open (back to the overview if the chosen one
-  // went away).
+  // The tab shown (back to the overview if the chosen one went away).
   const activeTab: TopTab = topTabs.some((tb) => tb.id === tab) ? tab : 'overview';
-
-  const showTab = (id: TopTab) => {
-    setTab(id);
-    setSelectedId(null);
-  };
 
   // Left/Right arrows move between the tabs (the usual tab-list keyboard
   // pattern).
@@ -406,6 +405,21 @@ export default function HomePage() {
       <section className="left" style={{ width: `${leftW}px` }} ref={leftEl}>
         <header className="section-head">
           <h2 className="section-title">{t('My notes', 'Mes notes')}</h2>
+          {notes.length > 0 && (
+            <button
+              className="ui-icon-btn search-toggle"
+              type="button"
+              aria-pressed={notesSearch}
+              aria-label={t('Search notes', 'Rechercher des notes')}
+              title={t('Search notes', 'Rechercher des notes')}
+              onClick={() => setNotesSearch((open) => !open)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="16.5" y1="16.5" x2="21" y2="21" />
+              </svg>
+            </button>
+          )}
         </header>
         <div className="section-body">
           <NotesList
@@ -413,9 +427,12 @@ export default function HomePage() {
             selectedId={selectedId}
             onAdd={addNote}
             onSelect={setSelectedId}
+            onOpen={openNote}
             onRemove={(id) => void removeNote(id)}
             onReorder={(ids) => void reorderNotes(ids)}
             onMenu={(e, id) => openNoteMenu(e, id, false)}
+            searchOpen={notesSearch}
+            onSearchClose={closeNotesSearch}
           />
         </div>
         <div
@@ -429,10 +446,7 @@ export default function HomePage() {
 
       <section className="right">
         <div className="pane-top" style={{ height: `${topH}px` }} ref={topEl}>
-          {/*
-           * Tabs: the four fixed views, plus the open note's own tab (with its
-           * close button).
-           */}
+          {/* Tabs: the four fixed views. */}
           <header className="section-head tabs-head">
             <div
               className="tabs"
@@ -442,7 +456,7 @@ export default function HomePage() {
               onKeyDown={onTabsKey}
             >
               {topTabs.map((tb) => {
-                const active = !selected && activeTab === tb.id;
+                const active = activeTab === tb.id;
                 return (
                   <button
                     key={tb.id}
@@ -452,66 +466,23 @@ export default function HomePage() {
                     id={`tab-${tb.id}`}
                     aria-selected={active}
                     tabIndex={active ? 0 : -1}
-                    onClick={() => showTab(tb.id)}
+                    onClick={() => setTab(tb.id)}
                   >
                     {tb.label}
                   </button>
                 );
               })}
-              {selected && (
-                // The note's tab carries its close button, so both sit in one
-                // tab shape.
-                <div className="tab note-tab active" role="presentation">
-                  <button
-                    className="note-tab-btn"
-                    type="button"
-                    role="tab"
-                    id="tab-note"
-                    aria-selected="true"
-                    tabIndex={0}
-                    title={selected.title}
-                  >
-                    <span
-                      className="tab-dot"
-                      style={cssVars(noteColorVars(selected.color))}
-                      aria-hidden="true"
-                    />
-                    <span className="tab-text">{selected.title}</span>
-                  </button>
-                  <button
-                    className="ui-icon-btn tab-close"
-                    type="button"
-                    aria-label={t('Close the note', 'Fermer la note')}
-                    title={t('Close the note', 'Fermer la note')}
-                    onClick={() => setSelectedId(null)}
-                  >
-                    &times;
-                  </button>
-                </div>
-              )}
             </div>
           </header>
-          <div
-            className="section-body"
-            role="tabpanel"
-            aria-labelledby={selected ? 'tab-note' : `tab-${activeTab}`}
-          >
-            {selected ? (
-              <NoteEditor
-                key={selected.id}
-                note={selected}
-                onSave={(patch) => saveNote(selected.id, patch)}
-                onRemove={() => void removeNote(selected.id)}
-                onClose={() => setSelectedId(null)}
-              />
-            ) : activeTab === 'ideas' ? (
+          <div className="section-body" role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
+            {activeTab === 'ideas' ? (
               <AskIdeas />
             ) : activeTab === 'app-help' ? (
               <AppHelp />
             ) : activeTab === 'tweakable-help' ? (
               <TweakableHelp onShowWelcome={() => setShowWelcome(true)} />
             ) : (
-              <NotesOverview stats={stats} notes={notes} onSelect={setSelectedId} />
+              <NotesOverview stats={stats} notes={notes} onSelect={openNote} />
             )}
           </div>
           <div
@@ -563,6 +534,7 @@ export default function HomePage() {
                 selectedId={selectedId}
                 zoom={boardZoom}
                 onSelect={setSelectedId}
+                onOpen={openNote}
                 onMove={(id, x, y) => void changeCard(id, { board_x: x, board_y: y })}
                 onResize={(id, w, h) => void changeCard(id, { board_w: w, board_h: h })}
                 onMenu={(e, id) => openNoteMenu(e, id, true)}
@@ -571,6 +543,16 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {editing && (
+        <NoteEditor
+          key={editing.id}
+          note={editing}
+          onSave={(patch) => saveNote(editing.id, patch)}
+          onRemove={() => void removeNote(editing.id)}
+          onClose={() => setEditingId(null)}
+        />
+      )}
 
       {errorMsg && (
         // Keyed on the message: each new one slides in again.
